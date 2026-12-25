@@ -1,0 +1,1300 @@
+```html
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trésor — Découvrons et approfondissons notre savoir</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #0f172a;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .book-font {
+      font-family: 'Lora', Georgia, serif;
+    }
+    mark.hl {
+      background-color: #fef08a;
+      color: #0f172a;
+      padding: 0 2px;
+      border-radius: 3px;
+      font-weight: 500;
+    }
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    .fade-in {
+      animation: fadeIn 0.2s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .circle-brand {
+      box-shadow: 0 8px 28px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .circle-brand:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.12);
+    }
+    .tab-active {
+      background-color: #0f172a;
+      color: #ffffff;
+      border-color: #0f172a;
+    }
+    .tab-active .tab-meta { color: #cbd5e1; }
+    .tab-active .tab-badge { background-color: rgba(255,255,255,0.18); color: #ffffff; }
+  </style>
+</head>
+<body class="bg-white text-slate-900 min-h-screen flex flex-col">
+
+  <!-- Top Bar (Mobile menu toggle + compact header when reading) -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-100 md:hidden">
+    <div class="flex items-center justify-between px-4 h-14">
+      <button id="mobileMenuBtn" type="button" aria-label="Ouvrir le menu"
+        class="inline-flex items-center justify-center w-10 h-10 rounded-full hover:bg-slate-100 transition">
+        <i data-lucide="menu" class="w-5 h-5"></i>
+      </button>
+      <button id="mobileHomeBtn" type="button"
+        class="font-semibold tracking-tight text-base px-4 py-1 rounded-full border border-slate-200 bg-white shadow-sm">
+        Trésor
+      </button>
+      <button id="mobileAddBookBtn" type="button" aria-label="Ajouter un livre"
+        class="inline-flex items-center justify-center w-10 h-10 rounded-full hover:bg-slate-100 transition text-slate-700">
+        <i data-lucide="plus" class="w-5 h-5"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- Mobile Backdrop -->
+  <div id="sidebarBackdrop" class="fixed inset-0 bg-slate-900/30 z-40 hidden md:hidden"></div>
+
+  <div class="flex flex-1 min-h-0 relative">
+
+    <!-- Left Navigation Menu (Categories) -->
+    <aside id="leftMenu"
+      class="fixed md:sticky top-0 left-0 z-50 md:z-20 h-screen w-64 md:w-56 lg:w-60 bg-white border-r border-slate-200 flex flex-col shrink-0 transform -translate-x-full md:translate-x-0 transition-transform duration-200 ease-out">
+      <!-- Top Mini Brand / Return Home -->
+      <div class="px-4 pt-5 pb-4 border-b border-slate-100 flex items-center justify-between">
+        <button id="sidebarHomeBtn" type="button" class="flex items-center gap-2.5 group text-left">
+          <span class="w-9 h-9 rounded-full border border-slate-300 bg-white flex items-center justify-center font-semibold text-sm text-slate-900 shadow-sm group-hover:border-slate-900 transition">
+            T
+          </span>
+          <div>
+            <div class="text-sm font-semibold leading-tight text-slate-900">Trésor</div>
+            <div class="text-[11px] text-slate-500">Accueil</div>
+          </div>
+        </button>
+        <button id="closeMobileMenuBtn" type="button" aria-label="Fermer le menu"
+          class="md:hidden p-1.5 rounded-full hover:bg-slate-100">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Menu label -->
+      <div id="sidebarHeaderRow" class="px-4 pt-4 pb-2 flex items-center justify-between">
+        <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Menu</span>
+        <span id="categoryCountBadge" class="text-[11px] text-slate-400 font-medium">2</span>
+      </div>
+
+      <!-- Categories list -->
+      <nav id="categoryList" class="flex-1 overflow-y-auto px-2.5 space-y-1"></nav>
+
+      <!-- Expand Menu Button (Owner) -->
+      <div class="p-3 border-t border-slate-100 space-y-2">
+        <button id="openAddCategoryBtn" type="button"
+          class="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl border border-dashed border-slate-300 text-slate-700 hover:border-slate-900 hover:text-slate-900 hover:bg-slate-50 text-xs font-medium transition">
+          <i data-lucide="folder-plus" class="w-4 h-4"></i>
+          Ajouter une option
+        </button>
+        <button id="openGlobalAddBookBtn" type="button"
+          class="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-slate-900 text-white hover:bg-slate-800 text-xs font-medium transition">
+          <i data-lucide="book-plus" class="w-4 h-4"></i>
+          Ajouter un livre
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace Area -->
+    <main class="flex-1 min-w-0 flex flex-col bg-white">
+
+      <!-- HOME VIEW (Starting white appearance with Trésor in a circle + search bar) -->
+      <section id="homeView" class="flex-1 flex flex-col items-center px-5 pt-10 pb-14 md:pt-16 max-w-4xl w-full mx-auto fade-in">
+        <!-- Trésor in a Circle at Top -->
+        <button id="heroCircleBtn" type="button" title="Trésor"
+          class="circle-brand w-28 h-28 md:w-32 md:h-32 rounded-full bg-white border-2 border-slate-900 flex flex-col items-center justify-center mb-8 focus:outline-none focus:ring-4 focus:ring-slate-200">
+          <span class="text-xl md:text-2xl font-bold tracking-tight text-slate-900">Trésor</span>
+          <span class="text-[10px] uppercase tracking-[0.2em] text-slate-400 mt-0.5">Savoir</span>
+        </button>
+
+        <p class="text-xs md:text-sm text-slate-500 text-center mb-5 tracking-wide">
+          Découvrons et approfondissons notre savoir
+        </p>
+
+        <!-- Main Search Bar directly below the circle -->
+        <div class="w-full max-w-2xl relative">
+          <div class="relative flex items-center">
+            <i data-lucide="search" class="w-5 h-5 text-slate-400 absolute left-4 pointer-events-none"></i>
+            <input id="globalSearchInput" type="search" autocomplete="off"
+              placeholder="Rechercher par mot-clé la page voulue..."
+              class="w-full pl-12 pr-10 py-3.5 rounded-full border border-slate-200 bg-white text-sm md:text-base text-slate-900 placeholder:text-slate-400 shadow-sm focus:outline-none focus:border-slate-900 focus:ring-4 focus:ring-slate-100 transition" />
+            <button id="clearGlobalSearchBtn" type="button" aria-label="Effacer la recherche"
+              class="hidden absolute right-3.5 p-1 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+          </div>
+          <p id="globalSearchHint" class="text-[11px] text-slate-400 mt-2 text-center">
+            Recherche instantanée dans tous les livres et toutes les pages.
+          </p>
+        </div>
+
+        <!-- Global Search Results -->
+        <div id="globalSearchResults" class="w-full max-w-2xl mt-6 space-y-2.5 hidden"></div>
+
+        <!-- Category Sub-Header (shown when browsing a category's books like Maths) -->
+        <div id="homeCategorySubHeader" class="hidden w-full max-w-2xl mt-10 mb-4 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <button id="homeBackToCatsBtn" type="button" title="Retour aux options"
+              class="inline-flex items-center justify-center w-8 h-8 rounded-full border border-slate-200 bg-white text-slate-600 hover:text-slate-900 hover:border-slate-900 transition shrink-0">
+              <i data-lucide="arrow-left" class="w-4 h-4"></i>
+            </button>
+            <span id="homeActiveCatDot" class="w-2.5 h-2.5 rounded-full bg-slate-900 shrink-0"></span>
+            <h2 id="homeActiveCatTitle" class="text-base font-bold text-slate-900 truncate">Maths</h2>
+            <span id="homeActiveCatCount" class="text-xs text-slate-500 shrink-0"></span>
+          </div>
+          <button id="homeAddBookInCatBtn" type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-900 text-white hover:bg-slate-800 text-xs font-medium transition shrink-0">
+            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+            Livre
+          </button>
+        </div>
+
+        <!-- Quick Category Cards (or Book Cards when a category is selected) -->
+        <div id="homeCategoryGrid" class="w-full max-w-2xl mt-10 grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+      </section>
+
+      <!-- CATEGORY & READER VIEW (Left 1/3 book tabs + Right 2/3 book page with search above) -->
+      <section id="workspaceView" class="hidden flex-1 flex flex-col lg:flex-row min-h-0 h-full fade-in">
+
+        <!-- Books Column as Tabs (Left third of screen on lg+) -->
+        <div id="booksPanel"
+          class="w-full lg:w-1/3 border-b lg:border-b-0 lg:border-r border-slate-200 bg-slate-50/70 flex flex-col shrink-0 lg:h-screen lg:sticky lg:top-0">
+          <!-- Category Header -->
+          <div class="p-4 border-b border-slate-200 bg-white flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <span id="activeCategoryDot" class="w-2.5 h-2.5 rounded-full bg-slate-900 shrink-0"></span>
+                <h2 id="activeCategoryTitle" class="text-base font-bold text-slate-900 truncate">Maths</h2>
+              </div>
+              <p id="activeCategoryMeta" class="text-xs text-slate-500 mt-0.5">0 livre</p>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button id="addBookInCategoryBtn" type="button"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-900 text-white hover:bg-slate-800 text-xs font-medium transition">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                Livre
+              </button>
+              <button id="backHomeBtn" type="button" title="Retour à l'accueil Trésor"
+                class="inline-flex items-center justify-center w-8 h-8 rounded-full border border-slate-200 bg-white text-slate-600 hover:text-slate-900 hover:border-slate-400 transition">
+                <i data-lucide="home" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Book Tabs List -->
+          <div id="bookTabsList" class="flex-1 overflow-y-auto p-3 space-y-2 max-h-64 lg:max-h-none"></div>
+        </div>
+
+        <!-- Reader Column (Right two-thirds of screen) -->
+        <div id="readerPanel" class="flex-1 min-w-0 bg-white flex flex-col lg:h-screen lg:overflow-y-auto">
+          <!-- Placeholder when category selected but no book yet -->
+          <div id="noBookSelected" class="flex-1 flex flex-col items-center justify-center p-8 text-center">
+            <div class="w-16 h-16 rounded-full border border-slate-200 bg-slate-50 flex items-center justify-center mb-4">
+              <i data-lucide="book-open" class="w-7 h-7 text-slate-400"></i>
+            </div>
+            <h3 class="text-base font-semibold text-slate-900">Choisissez un livre</h3>
+            <p class="text-sm text-slate-500 mt-1 max-w-sm">
+              Sélectionnez un onglet de livre à gauche pour afficher sa première page et effectuer vos recherches.
+            </p>
+          </div>
+
+          <!-- Active Book Reader -->
+          <div id="bookReader" class="hidden flex-1 flex flex-col">
+            <!-- Top Search Bar ABOVE the Book Page -->
+            <div class="sticky top-14 md:top-0 z-10 bg-white/95 backdrop-blur border-b border-slate-200 px-4 md:px-8 py-3">
+              <div class="max-w-3xl mx-auto">
+                <div class="relative flex items-center">
+                  <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 pointer-events-none"></i>
+                  <input id="bookSearchInput" type="search" autocomplete="off"
+                    placeholder="Rechercher rapidement dans ce livre..."
+                    class="w-full pl-10 pr-10 py-2.5 rounded-full border border-slate-200 bg-slate-50 focus:bg-white text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-100 transition" />
+                  <button id="clearBookSearchBtn" type="button" aria-label="Effacer"
+                    class="hidden absolute right-3 p-1 rounded-full text-slate-400 hover:text-slate-700">
+                    <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                  </button>
+                </div>
+                <!-- Matching page pills -->
+                <div id="bookSearchMatches" class="hidden mt-2 flex flex-wrap items-center gap-1.5 text-xs"></div>
+              </div>
+            </div>
+
+            <!-- Book Page Content -->
+            <article class="flex-1 px-4 md:px-8 py-6 md:py-8">
+              <div class="max-w-3xl mx-auto">
+                <!-- Book Meta Header -->
+                <div class="flex flex-wrap items-start justify-between gap-3 pb-4 mb-6 border-b border-slate-100">
+                  <div class="min-w-0">
+                    <p id="readerCategoryLabel" class="text-[11px] font-semibold uppercase tracking-wider text-slate-400"></p>
+                    <h1 id="readerBookTitle" class="text-xl md:text-2xl font-bold text-slate-900 mt-0.5 leading-snug"></h1>
+                    <p id="readerBookAuthor" class="text-xs md:text-sm text-slate-500 mt-1"></p>
+                  </div>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <button id="openAddPageBtn" type="button"
+                      class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-slate-200 bg-white hover:border-slate-900 text-xs font-medium text-slate-700 transition">
+                      <i data-lucide="file-plus-2" class="w-3.5 h-3.5"></i>
+                      Ajouter page
+                    </button>
+                    <button id="deleteBookBtn" type="button" title="Supprimer ce livre"
+                      class="inline-flex items-center justify-center w-8 h-8 rounded-full border border-slate-200 text-slate-400 hover:text-rose-600 hover:border-rose-200 hover:bg-rose-50 transition">
+                      <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Paper-like Page Card -->
+                <div class="rounded-2xl border border-slate-200 bg-white shadow-sm p-6 md:p-9 min-h-[340px] flex flex-col">
+                  <div class="flex items-center justify-between gap-2 mb-5">
+                    <span id="readerPageNumberBadge"
+                      class="inline-flex items-center px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 text-[11px] font-semibold">
+                      Page 1
+                    </span>
+                    <span id="readerPageTitle" class="text-xs font-medium text-slate-500 truncate"></span>
+                  </div>
+                  <div id="readerPageBody"
+                    class="book-font text-[15px] md:text-[16px] leading-relaxed text-slate-800 whitespace-pre-line flex-1"></div>
+                </div>
+
+                <!-- Page Navigation -->
+                <div class="mt-6 flex items-center justify-between gap-3">
+                  <button id="prevPageBtn" type="button"
+                    class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed text-xs md:text-sm font-medium text-slate-800 transition">
+                    <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                    Précédent
+                  </button>
+                  <div id="pageCounterText" class="text-xs md:text-sm font-medium text-slate-500">Page 1 / 1</div>
+                  <button id="nextPageBtn" type="button"
+                    class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed text-xs md:text-sm font-medium text-slate-800 transition">
+                    Suivant
+                    <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                  </button>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL: Add Category -->
+  <div id="addCategoryModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/40 backdrop-blur-[1px]">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-md p-6 fade-in">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-base font-bold text-slate-900">Nouvelle option du menu</h3>
+        <button type="button" data-close="addCategoryModal" class="p-1.5 rounded-full hover:bg-slate-100 text-slate-500">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form id="addCategoryForm" class="space-y-4">
+        <div>
+          <label for="catNameInput" class="block text-xs font-semibold text-slate-700 mb-1.5">Nom de la catégorie</label>
+          <input id="catNameInput" type="text" required maxlength="40" placeholder="Ex. : Physique, Histoire, Droit..."
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-100" />
+        </div>
+        <div>
+          <label for="catDescInput" class="block text-xs font-semibold text-slate-700 mb-1.5">Courte description (optionnel)</label>
+          <input id="catDescInput" type="text" maxlength="90" placeholder="Ex. : Cours, fiches et ouvrages de référence"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-100" />
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" data-close="addCategoryModal"
+            class="px-4 py-2 rounded-full border border-slate-200 text-xs font-medium text-slate-700 hover:bg-slate-50">
+            Annuler
+          </button>
+          <button type="submit"
+            class="px-4 py-2 rounded-full bg-slate-900 text-white text-xs font-medium hover:bg-slate-800">
+            Ajouter au menu
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Add Book -->
+  <div id="addBookModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/40 backdrop-blur-[1px]">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-lg max-h-[90vh] flex flex-col p-6 fade-in">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-base font-bold text-slate-900">Ajouter un livre</h3>
+        <button type="button" data-close="addBookModal" class="p-1.5 rounded-full hover:bg-slate-100 text-slate-500">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form id="addBookForm" class="space-y-4 overflow-y-auto pr-1">
+        <div>
+          <label for="bookCategorySelect" class="block text-xs font-semibold text-slate-700 mb-1.5">Option / Catégorie</label>
+          <select id="bookCategorySelect" required
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-100"></select>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="bookTitleInput" class="block text-xs font-semibold text-slate-700 mb-1.5">Titre du livre</label>
+            <input id="bookTitleInput" type="text" required maxlength="80" placeholder="Ex. : Cryptographie appliquée"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-100" />
+          </div>
+          <div>
+            <label for="bookAuthorInput" class="block text-xs font-semibold text-slate-700 mb-1.5">Auteur</label>
+            <input id="bookAuthorInput" type="text" maxlength="60" placeholder="Ex. : Trésor"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-100" />
+          </div>
+        </div>
+        <div>
+          <label for="bookContentInput" class="block text-xs font-semibold text-slate-700 mb-1">
+            Contenu des pages
+          </label>
+          <p class="text-[11px] text-slate-400 mb-1.5">
+            Séparez vos pages par une ligne contenant uniquement <code class="bg-slate-100 px-1 rounded text-slate-700">---</code>.
+          </p>
+          <textarea id="bookContentInput" rows="7" required
+            placeholder="Chapitre 1 : Introduction&#10;Écrivez ici le texte de la première page...&#10;---&#10;Chapitre 2 : Approfondissement&#10;Écrivez ici la deuxième page..."
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm leading-relaxed focus:outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-100"></textarea>
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" data-close="addBookModal"
+            class="px-4 py-2 rounded-full border border-slate-200 text-xs font-medium text-slate-700 hover:bg-slate-50">
+            Annuler
+          </button>
+          <button type="submit"
+            class="px-4 py-2 rounded-full bg-slate-900 text-white text-xs font-medium hover:bg-slate-800">
+            Enregistrer le livre
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Add Page to Existing Book -->
+  <div id="addPageModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/40 backdrop-blur-[1px]">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-md p-6 fade-in">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-base font-bold text-slate-900">Ajouter une page</h3>
+        <button type="button" data-close="addPageModal" class="p-1.5 rounded-full hover:bg-slate-100 text-slate-500">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form id="addPageForm" class="space-y-4">
+        <div>
+          <label for="pageTitleInput" class="block text-xs font-semibold text-slate-700 mb-1.5">Titre de la page (optionnel)</label>
+          <input id="pageTitleInput" type="text" maxlength="70" placeholder="Ex. : Exercices d'application"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-100" />
+        </div>
+        <div>
+          <label for="pageBodyInput" class="block text-xs font-semibold text-slate-700 mb-1.5">Contenu</label>
+          <textarea id="pageBodyInput" rows="6" required placeholder="Écrivez le texte de cette nouvelle page..."
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm leading-relaxed focus:outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-100"></textarea>
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" data-close="addPageModal"
+            class="px-4 py-2 rounded-full border border-slate-200 text-xs font-medium text-slate-700 hover:bg-slate-50">
+            Annuler
+          </button>
+          <button type="submit"
+            class="px-4 py-2 rounded-full bg-slate-900 text-white text-xs font-medium hover:bg-slate-800">
+            Ajouter la page
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Confirm Delete Book -->
+  <div id="confirmDeleteModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/40 backdrop-blur-[1px]">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-sm p-6 fade-in">
+      <h3 class="text-base font-bold text-slate-900">Supprimer ce livre ?</h3>
+      <p id="confirmDeleteText" class="text-sm text-slate-600 mt-2"></p>
+      <div class="flex items-center justify-end gap-2 mt-5">
+        <button type="button" data-close="confirmDeleteModal"
+          class="px-4 py-2 rounded-full border border-slate-200 text-xs font-medium text-slate-700 hover:bg-slate-50">
+          Annuler
+        </button>
+        <button id="confirmDeleteBtn" type="button"
+          class="px-4 py-2 rounded-full bg-rose-600 text-white text-xs font-medium hover:bg-rose-700">
+          Supprimer
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 right-5 z-[60] hidden px-4 py-2.5 rounded-full bg-slate-900 text-white text-xs font-medium shadow-lg"></div>
+
+  <script>
+    const STORAGE_KEY = 'tresor_library_v1';
+
+    const DEFAULT_DATA = {
+      categories: [
+        {
+          id: 'maths',
+          name: 'Maths',
+          description: 'Algèbre, analyse, probabilités et raisonnement.',
+          icon: 'sigma',
+          color: '#2563eb',
+          books: [
+            {
+              id: 'maths-algebre',
+              title: 'Algèbre linéaire — Les essentiels',
+              author: 'Collection Trésor',
+              pages: [
+                {
+                  title: 'Espaces vectoriels',
+                  body: `Un espace vectoriel est un ensemble muni de deux opérations : l'addition de vecteurs et la multiplication par un scalaire.\n\nPour vérifier qu'un sous-ensemble F est un sous-espace vectoriel de E, trois conditions suffisent :\n1. F n'est pas vide (il contient le vecteur nul).\n2. Pour tous vecteurs u et v de F, u + v appartient à F.\n3. Pour tout vecteur u de F et tout scalaire λ, λu appartient à F.\n\nUne base d'un espace vectoriel est une famille libre et génératrice : tout vecteur s'y décompose de manière unique.`
+                },
+                {
+                  title: 'Matrices et déterminants',
+                  body: `Une matrice A de taille m × n représente une application linéaire entre un espace de dimension n et un espace de dimension m.\n\nPour une matrice carrée d'ordre 2 :\nA = [[a, b], [c, d]]\nSon déterminant vaut det(A) = ad - bc.\n\nUne matrice carrée est inversible si et seulement si son déterminant est non nul. Le produit matriciel n'est généralement pas commutatif : AB peut être différent de BA.`
+                },
+                {
+                  title: 'Valeurs propres et diagonalisation',
+                  body: `Un scalaire λ est une valeur propre d'une matrice carrée A s'il existe un vecteur non nul v tel que Av = λv.\n\nOn trouve les valeurs propres en résolvant le polynôme caractéristique : det(A - λI) = 0.\n\nLa diagonalisation simplifie considérablement le calcul des puissances d'une matrice (A^n), ce qui est essentiel en systèmes dynamiques, chaînes de Markov et compression de données.`
+                }
+              ]
+            },
+            {
+              id: 'maths-analyse',
+              title: 'Analyse et fonctions réelles',
+              author: 'Collection Trésor',
+              pages: [
+                {
+                  title: 'Limites et continuité',
+                  body: `La notion de limite décrit le comportement d'une fonction f(x) lorsque x s'approche d'une valeur donnée ou tend vers l'infini.\n\nUne fonction f est continue en un point a si la limite de f(x) lorsque x tend vers a existe et est égale à f(a).\n\nLe théorème des valeurs intermédiaires garantit qu'une fonction continue sur un intervalle [a, b] prend toutes les valeurs comprises entre f(a) et f(b).`
+                },
+                {
+                  title: 'Dérivées et variations',
+                  body: `La dérivée f'(a) mesure le taux de variation instantané de la fonction en a. Géométriquement, elle correspond au coefficient directeur de la tangente à la courbe au point (a, f(a)).\n\nÉtude des variations :\n• Si f'(x) > 0 sur un intervalle, f est strictement croissante.\n• Si f'(x) < 0 sur un intervalle, f est strictement décroissante.\n• Les extrema locaux d'une fonction dérivable se trouvent parmi les points où f'(x) = 0.`
+                },
+                {
+                  title: 'Calcul intégral',
+                  body: `L'intégrale définie d'une fonction continue positive f sur [a, b] représente l'aire située sous la courbe entre a et b.\n\nD'après le théorème fondamental de l'analyse, si F est une primitive de f (c'est-à-dire F' = f), alors :\n∫ de a à b de f(x) dx = F(b) - F(a).\n\nL'intégration permet notamment de calculer des aires, des volumes, des moyennes et des probabilités continues.`
+                }
+              ]
+            }
+          ]
+        },
+        {
+          id: 'cybersecurite',
+          name: 'Cybersécurité',
+          description: 'Réseaux, cryptographie et défense applicative.',
+          icon: 'shield-check',
+          color: '#059669',
+          books: [
+            {
+              id: 'cyber-reseau',
+              title: 'Fondamentaux de la sécurité réseau',
+              author: 'Collection Trésor',
+              pages: [
+                {
+                  title: 'Triade CIA et menaces courantes',
+                  body: `La cybersécurité repose sur trois piliers appelés la triade CIA :\n1. Confidentialité : seules les personnes autorisées peuvent lire les données.\n2. Intégrité : les données ne sont pas altérées sans autorisation.\n3. Disponibilité : les services restent accessibles quand on en a besoin.\n\nLes menaces les plus fréquentes incluent l'hameçonnage (phishing), les rançongiciels (ransomware), l'écoute clandestine (sniffing) et les attaques par déni de service (DDoS).`
+                },
+                {
+                  title: 'Pare-feu, segmentation et VPN',
+                  body: `Un pare-feu (firewall) filtre le trafic réseau entrant et sortant selon des règles définies (adresses IP, ports, protocoles).\n\nLa segmentation réseau divise l'infrastructure en zones isolées afin de limiter la propagation latérale d'une intrusion.\n\nUn VPN (réseau privé virtuel) crée un tunnel chiffré entre l'utilisateur et un serveur distant, protégeant ainsi les communications sur les réseaux publics non fiables.`
+                },
+                {
+                  title: 'Chiffrement et protocole TLS',
+                  body: `Le chiffrement symétrique (ex. AES) utilise une seule clé secrète et est très rapide. Le chiffrement asymétrique (ex. RSA, courbes elliptiques) utilise une paire de clés : publique et privée.\n\nLe protocole TLS (utilisé par HTTPS) combine les deux :\n• Authentification du serveur grâce à un certificat numérique.\n• Échange sécurisé d'une clé de session.\n• Chiffrement symétrique de l'ensemble des données échangées.`
+                }
+              ]
+            },
+            {
+              id: 'cyber-web',
+              title: 'Sécurité des applications web',
+              author: 'Collection Trésor',
+              pages: [
+                {
+                  title: 'Injection SQL',
+                  body: `Une injection SQL se produit lorsqu'une entrée utilisateur est concaténée directement dans une requête SQL sans validation ni paramétrage.\n\nUn attaquant peut alors manipuler la requête pour lire, modifier ou supprimer des données sensibles.\n\nProtection principale : utiliser systématiquement des requêtes préparées (paramétrées) et appliquer le principe du moindre privilège sur les comptes de base de données.`
+                },
+                {
+                  title: 'Attaques XSS (Cross-Site Scripting)',
+                  body: `Le XSS permet d'injecter du code JavaScript malveillant dans une page vue par d'autres utilisateurs.\n\nConséquences possibles : vol de cookies de session, redirection vers de faux sites ou exécution d'actions au nom de la victime.\n\nDéfenses efficaces : échapper toutes les sorties HTML, utiliser les en-têtes Content-Security-Policy (CSP) et activer l'attribut HttpOnly sur les cookies de session.`
+                },
+                {
+                  title: 'Authentification et bonnes pratiques',
+                  body: `La gestion sécurisée des identifiants est critique :\n• Hacher les mots de passe avec un algorithme lent et salé (Argon2id ou bcrypt).\n• Activer l'authentification multifacteur (MFA).\n• Limiter les tentatives de connexion pour contrer la force brute.\n• Maintenir les dépendances et bibliothèques régulièrement à jour.`
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    };
+
+    const CATEGORY_COLORS = ['#2563eb', '#059669', '#7c3aed', '#d97706', '#dc2626', '#0891b2', '#4f46e5'];
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(DEFAULT_DATA));
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.categories) && parsed.categories.length > 0) {
+          return parsed;
+        }
+      } catch (e) { /* storage blocked */ }
+      return JSON.parse(JSON.stringify(DEFAULT_DATA));
+    }
+
+    function saveData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.data));
+      } catch (e) { /* storage blocked */ }
+    }
+
+    const state = {
+      data: loadData(),
+      view: 'home', // 'home' | 'workspace'
+      menuCategoryId: null, // null = show categories inside menu; catId = show books of that category inside menu
+      activeCategoryId: null,
+      activeBookId: null,
+      activePageIndex: 0,
+      globalQuery: '',
+      bookQuery: '',
+      pendingDeleteBookId: null
+    };
+
+    // Helpers
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function highlightText(text, query) {
+      const safe = escapeHtml(text);
+      const q = query.trim();
+      if (!q) return safe;
+      const escapedQ = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      try {
+        return safe.replace(new RegExp(`(${escapedQ})`, 'gi'), '<mark class="hl">$1</mark>');
+      } catch (e) {
+        return safe;
+      }
+    }
+
+    function getSnippet(body, query, radius = 75) {
+      const lower = body.toLowerCase();
+      const idx = lower.indexOf(query.trim().toLowerCase());
+      if (idx === -1) return body.slice(0, 140) + (body.length > 140 ? '…' : '');
+      const start = Math.max(0, idx - radius);
+      const end = Math.min(body.length, idx + query.length + radius);
+      let s = body.slice(start, end).replace(/\s+/g, ' ');
+      if (start > 0) s = '…' + s;
+      if (end < body.length) s = s + '…';
+      return s;
+    }
+
+    function getCategory(id) {
+      return state.data.categories.find(c => c.id === id) || null;
+    }
+
+    function getBook(catId, bookId) {
+      const cat = getCategory(catId);
+      if (!cat) return null;
+      return cat.books.find(b => b.id === bookId) || null;
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    function openModal(id) {
+      const m = document.getElementById(id);
+      if (!m) return;
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeModal(id) {
+      const m = document.getElementById(id);
+      if (!m) return;
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function closeMobileMenu() {
+      document.getElementById('leftMenu').classList.add('-translate-x-full');
+      document.getElementById('sidebarBackdrop').classList.add('hidden');
+    }
+
+    function openMobileMenu() {
+      document.getElementById('leftMenu').classList.remove('-translate-x-full');
+      document.getElementById('sidebarBackdrop').classList.remove('hidden');
+    }
+
+    // Navigation Actions
+    function goHome() {
+      state.view = 'home';
+      state.menuCategoryId = null;
+      state.activeBookId = null;
+      render();
+      closeMobileMenu();
+    }
+
+    function selectCategory(catId, openDrawer = false) {
+      const cat = getCategory(catId);
+      if (!cat) return;
+      state.menuCategoryId = catId;
+      state.activeCategoryId = catId;
+      render();
+      if (openDrawer && window.innerWidth < 768) {
+        openMobileMenu();
+      }
+    }
+
+    function selectBook(catId, bookId, pageIndex = 0, searchToApply = '') {
+      state.view = 'workspace';
+      state.menuCategoryId = catId;
+      state.activeCategoryId = catId;
+      state.activeBookId = bookId;
+      state.activePageIndex = pageIndex;
+      state.bookQuery = searchToApply;
+      document.getElementById('bookSearchInput').value = searchToApply;
+      render();
+      closeMobileMenu();
+      const rp = document.getElementById('readerPanel');
+      if (rp && window.innerWidth < 1024) {
+        rp.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    // Rendering
+    function renderSidebar() {
+      const headerRow = document.getElementById('sidebarHeaderRow');
+      const list = document.getElementById('categoryList');
+
+      // Sub-view inside the menu drawer: show books of selected category
+      if (state.menuCategoryId) {
+        const cat = getCategory(state.menuCategoryId);
+        if (cat) {
+          headerRow.innerHTML = `
+            <button id="menuBackToCatsBtn" type="button"
+              class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 hover:text-slate-900 transition">
+              <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+              <span class="truncate max-w-[130px]">${escapeHtml(cat.name)}</span>
+            </button>
+            <span class="text-[11px] text-slate-400 font-medium">${cat.books.length} ${cat.books.length > 1 ? 'livres' : 'livre'}</span>
+          `;
+          document.getElementById('menuBackToCatsBtn').addEventListener('click', () => {
+            state.menuCategoryId = null;
+            renderSidebar();
+            if (window.lucide && typeof lucide.createIcons === 'function') lucide.createIcons();
+          });
+
+          if (cat.books.length === 0) {
+            list.innerHTML = `
+              <div class="p-4 mx-1 mt-1 rounded-xl border border-dashed border-slate-200 bg-slate-50 text-center">
+                <p class="text-xs text-slate-500 mb-2.5">Aucun livre dans ${escapeHtml(cat.name)}.</p>
+                <button id="menuEmptyAddBookBtn" type="button"
+                  class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-slate-900 text-white text-[11px] font-medium hover:bg-slate-800">
+                  <i data-lucide="plus" class="w-3 h-3"></i>
+                  Ajouter un livre
+                </button>
+              </div>
+            `;
+            document.getElementById('menuEmptyAddBookBtn').addEventListener('click', () => openAddBookModal(cat.id));
+            return;
+          }
+
+          list.innerHTML = cat.books.map(book => {
+            const isBookActive = state.view === 'workspace' && state.activeBookId === book.id;
+            return `
+              <button type="button" data-book-id="${escapeHtml(book.id)}"
+                class="menu-book-btn w-full flex items-start justify-between gap-2 px-3 py-2.5 rounded-xl text-left text-sm transition ${
+                  isBookActive
+                    ? 'bg-slate-900 text-white font-medium shadow-sm'
+                    : 'text-slate-700 hover:bg-slate-100 font-medium'
+                }">
+                <span class="flex items-start gap-2.5 min-w-0">
+                  <i data-lucide="book-open" class="w-4 h-4 mt-0.5 shrink-0 ${isBookActive ? 'text-white' : 'text-slate-400'}"></i>
+                  <span class="min-w-0">
+                    <span class="block text-[13px] leading-snug truncate">${escapeHtml(book.title)}</span>
+                    <span class="block text-[11px] font-normal mt-0.5 truncate ${isBookActive ? 'text-slate-300' : 'text-slate-400'}">${escapeHtml(book.author || 'Collection Trésor')}</span>
+                  </span>
+                </span>
+                <span class="text-[10px] px-1.5 py-0.5 rounded-full shrink-0 mt-0.5 ${
+                  isBookActive ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-500'
+                }">${book.pages.length}p</span>
+              </button>
+            `;
+          }).join('');
+
+          list.querySelectorAll('.menu-book-btn').forEach(btn => {
+            btn.addEventListener('click', () => selectBook(cat.id, btn.dataset.bookId, 0, ''));
+          });
+          return;
+        }
+      }
+
+      // Default view inside the menu drawer: categories list
+      headerRow.innerHTML = `
+        <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Menu</span>
+        <span id="categoryCountBadge" class="text-[11px] text-slate-400 font-medium">${state.data.categories.length}</span>
+      `;
+
+      list.innerHTML = state.data.categories.map(cat => {
+        const isActive = state.view === 'workspace' && state.activeCategoryId === cat.id;
+        return `
+          <button type="button" data-cat-id="${escapeHtml(cat.id)}"
+            class="cat-nav-btn w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-left text-sm transition ${
+              isActive
+                ? 'bg-slate-900 text-white font-medium shadow-sm'
+                : 'text-slate-700 hover:bg-slate-100 font-medium'
+            }">
+            <span class="flex items-center gap-2.5 min-w-0">
+              <span class="w-2 h-2 rounded-full shrink-0" style="background-color:${isActive ? '#ffffff' : escapeHtml(cat.color || '#0f172a')}"></span>
+              <span class="truncate">${escapeHtml(cat.name)}</span>
+            </span>
+            <span class="flex items-center gap-1 shrink-0">
+              <span class="text-[11px] px-1.5 py-0.5 rounded-full ${
+                isActive ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-500'
+              }">${cat.books.length}</span>
+              <i data-lucide="chevron-right" class="w-3.5 h-3.5 ${isActive ? 'text-white/70' : 'text-slate-400'}"></i>
+            </span>
+          </button>
+        `;
+      }).join('');
+
+      list.querySelectorAll('.cat-nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => selectCategory(btn.dataset.catId, false));
+      });
+    }
+
+    function renderHomeCategories() {
+      const grid = document.getElementById('homeCategoryGrid');
+      const subHeader = document.getElementById('homeCategorySubHeader');
+
+      if (state.view === 'category') {
+        const cat = getCategory(state.activeCategoryId);
+        if (!cat) {
+          state.view = 'home';
+          renderHomeCategories();
+          return;
+        }
+        subHeader.classList.remove('hidden');
+        grid.classList.remove('mt-10');
+        document.getElementById('homeActiveCatTitle').textContent = cat.name;
+        document.getElementById('homeActiveCatDot').style.backgroundColor = cat.color || '#0f172a';
+        document.getElementById('homeActiveCatCount').textContent = `· ${cat.books.length} ${cat.books.length > 1 ? 'livres' : 'livre'}`;
+
+        if (cat.books.length === 0) {
+          grid.innerHTML = `
+            <div class="col-span-full p-8 rounded-2xl border border-dashed border-slate-300 bg-slate-50/60 text-center">
+              <p class="text-sm text-slate-500 mb-3">Aucun livre dans <strong>${escapeHtml(cat.name)}</strong> pour le moment.</p>
+              <button type="button" id="homeEmptyAddBookBtn"
+                class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-slate-900 text-white text-xs font-medium hover:bg-slate-800 transition">
+                <i data-lucide="book-plus" class="w-4 h-4"></i>
+                Ajouter un livre
+              </button>
+            </div>
+          `;
+          const eb = document.getElementById('homeEmptyAddBookBtn');
+          if (eb) eb.addEventListener('click', () => openAddBookModal(cat.id));
+          return;
+        }
+
+        grid.innerHTML = cat.books.map(book => `
+          <button type="button" data-book-id="${escapeHtml(book.id)}"
+            class="home-book-card text-left p-5 rounded-2xl border border-slate-200 bg-white hover:border-slate-900 hover:shadow-md transition group">
+            <div class="flex items-center justify-between mb-2">
+              <span class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-slate-50 border border-slate-200 group-hover:bg-slate-900 group-hover:border-slate-900 group-hover:text-white transition">
+                <i data-lucide="book-open" class="w-4 h-4"></i>
+              </span>
+              <span class="text-[11px] font-medium text-slate-500 bg-slate-100 px-2.5 py-1 rounded-full">
+                ${book.pages.length} ${book.pages.length > 1 ? 'pages' : 'page'}
+              </span>
+            </div>
+            <div class="text-base font-semibold text-slate-900">${escapeHtml(book.title)}</div>
+            <div class="text-xs text-slate-500 mt-1 line-clamp-2">${escapeHtml(book.author || 'Collection Trésor')}</div>
+          </button>
+        `).join('');
+
+        grid.querySelectorAll('.home-book-card').forEach(btn => {
+          btn.addEventListener('click', () => selectBook(cat.id, btn.dataset.bookId, 0, ''));
+        });
+        return;
+      }
+
+      subHeader.classList.add('hidden');
+      grid.classList.add('mt-10');
+      grid.innerHTML = state.data.categories.map(cat => `
+        <button type="button" data-cat-id="${escapeHtml(cat.id)}"
+          class="home-cat-card text-left p-5 rounded-2xl border border-slate-200 bg-white hover:border-slate-900 hover:shadow-md transition group">
+          <div class="flex items-center justify-between mb-2">
+            <span class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-slate-50 border border-slate-200 group-hover:bg-slate-900 group-hover:border-slate-900 group-hover:text-white transition">
+              <i data-lucide="${escapeHtml(cat.icon || 'book')}" class="w-4 h-4"></i>
+            </span>
+            <span class="text-[11px] font-medium text-slate-500 bg-slate-100 px-2.5 py-1 rounded-full">
+              ${cat.books.length} ${cat.books.length > 1 ? 'livres' : 'livre'}
+            </span>
+          </div>
+          <div class="text-base font-semibold text-slate-900">${escapeHtml(cat.name)}</div>
+          <div class="text-xs text-slate-500 mt-1 line-clamp-2">${escapeHtml(cat.description || 'Explorez et enrichissez cette section.')}</div>
+        </button>
+      `).join('');
+
+      grid.querySelectorAll('.home-cat-card').forEach(btn => {
+        btn.addEventListener('click', () => selectCategory(btn.dataset.catId, true));
+      });
+    }
+
+    function renderGlobalSearch() {
+      const q = state.globalQuery.trim().toLowerCase();
+      const resultsEl = document.getElementById('globalSearchResults');
+      const clearBtn = document.getElementById('clearGlobalSearchBtn');
+      const hintEl = document.getElementById('globalSearchHint');
+
+      clearBtn.classList.toggle('hidden', !state.globalQuery.trim());
+
+      if (!q) {
+        resultsEl.classList.add('hidden');
+        resultsEl.innerHTML = '';
+        hintEl.textContent = 'Recherche instantanée dans tous les livres et toutes les pages.';
+        return;
+      }
+
+      const matches = [];
+      const catsToSearch = state.view === 'category' && state.activeCategoryId
+        ? state.data.categories.filter(c => c.id === state.activeCategoryId)
+        : state.data.categories;
+      catsToSearch.forEach(cat => {
+        cat.books.forEach(book => {
+          book.pages.forEach((page, idx) => {
+            const hay = `${cat.name} ${book.title} ${book.author || ''} ${page.title || ''} ${page.body}`.toLowerCase();
+            if (hay.includes(q)) {
+              matches.push({ cat, book, page, pageIndex: idx });
+            }
+          });
+        });
+      });
+
+      hintEl.textContent = `${matches.length} ${matches.length > 1 ? 'pages trouvées' : 'page trouvée'}`;
+      resultsEl.classList.remove('hidden');
+
+      if (matches.length === 0) {
+        resultsEl.innerHTML = `
+          <div class="p-6 rounded-2xl border border-slate-200 bg-slate-50 text-center text-sm text-slate-500">
+            Aucun résultat pour « <strong>${escapeHtml(state.globalQuery)}</strong> ». Essayez un autre mot-clé.
+          </div>
+        `;
+        return;
+      }
+
+      resultsEl.innerHTML = matches.slice(0, 20).map(m => `
+        <button type="button"
+          data-cat="${escapeHtml(m.cat.id)}"
+          data-book="${escapeHtml(m.book.id)}"
+          data-page="${m.pageIndex}"
+          class="global-result-btn w-full text-left p-4 rounded-2xl border border-slate-200 bg-white hover:border-slate-900 hover:shadow-sm transition">
+          <div class="flex items-center justify-between gap-2 text-[11px] font-medium text-slate-500 mb-1">
+            <span class="truncate">${escapeHtml(m.cat.name)} · ${escapeHtml(m.book.title)}</span>
+            <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 shrink-0">Page ${m.pageIndex + 1}</span>
+          </div>
+          ${m.page.title ? `<div class="text-sm font-semibold text-slate-900 mb-1">${highlightText(m.page.title, state.globalQuery)}</div>` : ''}
+          <div class="text-xs text-slate-600 leading-relaxed">${highlightText(getSnippet(m.page.body, state.globalQuery), state.globalQuery)}</div>
+        </button>
+      `).join('');
+
+      resultsEl.querySelectorAll('.global-result-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectBook(btn.dataset.cat, btn.dataset.book, Number(btn.dataset.page), state.globalQuery.trim());
+        });
+      });
+    }
+
+    function renderWorkspace() {
+      const cat = getCategory(state.activeCategoryId);
+      if (!cat) {
+        goHome();
+        return;
+      }
+
+      document.getElementById('activeCategoryTitle').textContent = cat.name;
+      document.getElementById('activeCategoryDot').style.backgroundColor = cat.color || '#0f172a';
+      document.getElementById('activeCategoryMeta').textContent = `${cat.books.length} ${cat.books.length > 1 ? 'livres' : 'livre'}`;
+
+      const tabsEl = document.getElementById('bookTabsList');
+      if (cat.books.length === 0) {
+        tabsEl.innerHTML = `
+          <div class="p-5 rounded-2xl border border-dashed border-slate-300 bg-white text-center">
+            <p class="text-xs text-slate-500 mb-3">Aucun livre dans cette option pour le moment.</p>
+            <button type="button" id="emptyAddBookBtn"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-slate-900 text-white text-xs font-medium hover:bg-slate-800">
+              <i data-lucide="book-plus" class="w-3.5 h-3.5"></i>
+              Ajouter le premier livre
+            </button>
+          </div>
+        `;
+        const b = document.getElementById('emptyAddBookBtn');
+        if (b) b.addEventListener('click', () => openAddBookModal(cat.id));
+      } else {
+        tabsEl.innerHTML = cat.books.map(book => {
+          const isActive = book.id === state.activeBookId;
+          return `
+            <button type="button" data-book-id="${escapeHtml(book.id)}"
+              class="book-tab-btn w-full text-left p-4 rounded-2xl border transition group ${
+                isActive
+                  ? 'tab-active shadow-sm'
+                  : 'bg-white border-slate-200 hover:border-slate-900 hover:shadow-md text-slate-900'
+              }">
+              <div class="flex items-center justify-between gap-2 mb-2.5">
+                <span class="inline-flex items-center justify-center w-9 h-9 rounded-full border transition shrink-0 ${
+                  isActive
+                    ? 'bg-white/15 border-white/25 text-white'
+                    : 'bg-slate-50 border-slate-200 text-slate-700 group-hover:bg-slate-900 group-hover:border-slate-900 group-hover:text-white'
+                }">
+                  <i data-lucide="book-open" class="w-4 h-4"></i>
+                </span>
+                <span class="tab-badge text-[11px] font-medium px-2.5 py-1 rounded-full shrink-0 ${
+                  isActive ? '' : 'bg-slate-100 text-slate-500'
+                }">${book.pages.length} ${book.pages.length > 1 ? 'pages' : 'page'}</span>
+              </div>
+              <div class="text-sm font-semibold leading-snug">${escapeHtml(book.title)}</div>
+              <div class="tab-meta text-xs mt-1 ${isActive ? '' : 'text-slate-500'}">
+                ${escapeHtml(book.author || 'Auteur non précisé')}
+              </div>
+            </button>
+          `;
+        }).join('');
+
+        tabsEl.querySelectorAll('.book-tab-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            selectBook(cat.id, btn.dataset.bookId, 0, '');
+          });
+        });
+      }
+
+      const book = getBook(cat.id, state.activeBookId);
+      const noBook = document.getElementById('noBookSelected');
+      const reader = document.getElementById('bookReader');
+
+      if (!book || book.pages.length === 0) {
+        noBook.classList.remove('hidden');
+        reader.classList.add('hidden');
+        return;
+      }
+
+      noBook.classList.add('hidden');
+      reader.classList.remove('hidden');
+
+      if (state.activePageIndex >= book.pages.length) state.activePageIndex = 0;
+      if (state.activePageIndex < 0) state.activePageIndex = 0;
+
+      const page = book.pages[state.activePageIndex];
+      document.getElementById('readerCategoryLabel').textContent = cat.name;
+      document.getElementById('readerBookTitle').textContent = book.title;
+      document.getElementById('readerBookAuthor').textContent = book.author || '';
+      document.getElementById('readerPageNumberBadge').textContent = `Page ${state.activePageIndex + 1}`;
+      document.getElementById('readerPageTitle').textContent = page.title || '';
+      document.getElementById('readerPageBody').innerHTML = highlightText(page.body, state.bookQuery);
+      document.getElementById('pageCounterText').textContent = `Page ${state.activePageIndex + 1} / ${book.pages.length}`;
+
+      document.getElementById('prevPageBtn').disabled = state.activePageIndex === 0;
+      document.getElementById('nextPageBtn').disabled = state.activePageIndex >= book.pages.length - 1;
+
+      renderBookSearchMatches(book);
+    }
+
+    function renderBookSearchMatches(book) {
+      const q = state.bookQuery.trim().toLowerCase();
+      const clearBtn = document.getElementById('clearBookSearchBtn');
+      const matchesEl = document.getElementById('bookSearchMatches');
+
+      clearBtn.classList.toggle('hidden', !q);
+
+      if (!q) {
+        matchesEl.classList.add('hidden');
+        matchesEl.innerHTML = '';
+        return;
+      }
+
+      const hitPages = [];
+      book.pages.forEach((p, idx) => {
+        if (`${p.title || ''} ${p.body}`.toLowerCase().includes(q)) {
+          hitPages.push(idx);
+        }
+      });
+
+      matchesEl.classList.remove('hidden');
+      if (hitPages.length === 0) {
+        matchesEl.innerHTML = `<span class="text-slate-500">Aucun résultat dans ce livre pour « ${escapeHtml(state.bookQuery)} ».</span>`;
+        return;
+      }
+
+      matchesEl.innerHTML = `<span class="text-slate-500 mr-1">${hitPages.length} ${hitPages.length > 1 ? 'pages' : 'page'} :</span>` +
+        hitPages.map(idx => `
+          <button type="button" data-jump-page="${idx}"
+            class="jump-page-pill px-2.5 py-1 rounded-full border text-[11px] font-medium transition ${
+              idx === state.activePageIndex
+                ? 'bg-slate-900 text-white border-slate-900'
+                : 'bg-white text-slate-700 border-slate-200 hover:border-slate-900'
+            }">
+            Page ${idx + 1}
+          </button>
+        `).join('');
+
+      matchesEl.querySelectorAll('.jump-page-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activePageIndex = Number(btn.dataset.jumpPage);
+          renderWorkspace();
+        });
+      });
+    }
+
+    function render() {
+      const homeView = document.getElementById('homeView');
+      const workspaceView = document.getElementById('workspaceView');
+      if (state.view === 'home') {
+        homeView.classList.remove('hidden');
+        workspaceView.classList.add('hidden');
+        renderHomeCategories();
+        renderGlobalSearch();
+      } else {
+        homeView.classList.add('hidden');
+        workspaceView.classList.remove('hidden');
+        renderWorkspace();
+      }
+      renderSidebar();
+      if (window.lucide && typeof lucide.createIcons === 'function') {
+        lucide.createIcons();
+      }
+    }
+
+    // Modal Openers
+    function openAddBookModal(defaultCatId = null) {
+      const sel = document.getElementById('bookCategorySelect');
+      sel.innerHTML = state.data.categories.map(c =>
+        `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)}</option>`
+      ).join('');
+      const target = defaultCatId || state.activeCategoryId || state.data.categories[0].id;
+      sel.value = target;
+      document.getElementById('addBookForm').reset();
+      sel.value = target;
+      openModal('addBookModal');
+    }
+
+    // Wire Events
+    document.getElementById('mobileMenuBtn').addEventListener('click', openMobileMenu);
+    document.getElementById('closeMobileMenuBtn').addEventListener('click', closeMobileMenu);
+    document.getElementById('sidebarBackdrop').addEventListener('click', closeMobileMenu);
+    document.getElementById('mobileHomeBtn').addEventListener('click', goHome);
+    document.getElementById('sidebarHomeBtn').addEventListener('click', goHome);
+    document.getElementById('heroCircleBtn').addEventListener('click', () => {
+      document.getElementById('globalSearchInput').focus();
+    });
+    document.getElementById('backHomeBtn').addEventListener('click', goHome);
+    document.getElementById('homeBackToCatsBtn').addEventListener('click', goHome);
+    document.getElementById('homeAddBookInCatBtn').addEventListener('click', () => openAddBookModal(state.activeCategoryId));
+
+    document.getElementById('mobileAddBookBtn').addEventListener('click', () => openAddBookModal());
+    document.getElementById('openGlobalAddBookBtn').addEventListener('click', () => openAddBookModal());
+    document.getElementById('addBookInCategoryBtn').addEventListener('click', () => openAddBookModal(state.activeCategoryId));
+    document.getElementById('openAddCategoryBtn').addEventListener('click', () => {
+      document.getElementById('addCategoryForm').reset();
+      openModal('addCategoryModal');
+    });
+    document.getElementById('openAddPageBtn').addEventListener('click', () => {
+      document.getElementById('addPageForm').reset();
+      openModal('addPageModal');
+    });
+
+    document.querySelectorAll('[data-close]').forEach(btn => {
+      btn.addEventListener('click', () => closeModal(btn.dataset.close));
+    });
+
+    // Global Search
+    document.getElementById('globalSearchInput').addEventListener('input', e => {
+      state.globalQuery = e.target.value;
+      renderGlobalSearch();
+    });
+    document.getElementById('clearGlobalSearchBtn').addEventListener('click', () => {
+      state.globalQuery = '';
+      document.getElementById('globalSearchInput').value = '';
+      renderGlobalSearch();
+      document.getElementById('globalSearchInput').focus();
+    });
+
+    // In-Book Search
+    document.getElementById('bookSearchInput').addEventListener('input', e => {
+      state.bookQuery = e.target.value;
+      const book = getBook(state.activeCategoryId, state.activeBookId);
+      if (!book) return;
+      const q = state.bookQuery.trim().toLowerCase();
+      if (q) {
+        const curText = `${book.pages[state.activePageIndex].title || ''} ${book.pages[state.activePageIndex].body}`.toLowerCase();
+        if (!curText.includes(q)) {
+          const firstMatchIdx = book.pages.findIndex(p => `${p.title || ''} ${p.body}`.toLowerCase().includes(q));
+          if (firstMatchIdx !== -1) state.activePageIndex = firstMatchIdx;
+        }
+      }
+      renderWorkspace();
+    });
+    document.getElementById('clearBookSearchBtn').addEventListener('click', () => {
+      state.bookQuery = '';
+      document.getElementById('bookSearchInput').value = '';
+      renderWorkspace();
+      document.getElementById('bookSearchInput').focus();
+    });
+
+    // Page Navigation
+    document.getElementById('prevPageBtn').addEventListener('click', () => {
+      if (state.activePageIndex > 0) {
+        state.activePageIndex--;
+        renderWorkspace();
+      }
+    });
+    document.getElementById('nextPageBtn').addEventListener('click', () => {
+      const book = getBook(state.activeCategoryId, state.activeBookId);
+      if (book && state.activePageIndex < book.pages.length - 1) {
+        state.activePageIndex++;
+        renderWorkspace();
+      }
+    });
+
+    // Form: Add Category
+    document.getElementById('addCategoryForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const name = document.getElementById('catNameInput').value.trim();
+      const description = document.getElementById('catDescInput').value.trim();
+      if (!name) return;
+      const id = 'cat-' + Date.now();
+      const color = CATEGORY_COLORS[state.data.categories.length % CATEGORY_COLORS.length];
+      state.data.categories.push({ id, name, description, icon: 'book', color, books: [] });
+      saveData();
+      closeModal('addCategoryModal');
+      showToast(`Option « ${name} » ajoutée au menu`);
+      selectCategory(id, true);
+    });
+
+    // Form: Add Book
+    document.getElementById('addBookForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const catId = document.getElementById('bookCategorySelect').value;
+      const title = document.getElementById('bookTitleInput').value.trim();
+      const author = document.getElementById('bookAuthorInput').value.trim() || 'Trésor';
+      const rawContent = document.getElementById('bookContentInput').value.trim();
+      if (!catId || !title || !rawContent) return;
+
+      const cat = getCategory(catId);
+      if (!cat) return;
+
+      const rawPages = rawContent.split(/^\s*---\s*$/m).map(s => s.trim()).filter(Boolean);
+      const pages = rawPages.map((block, i) => {
+        const lines = block.split('\n');
+        let pTitle = `Page ${i + 1}`;
+        let pBody = block;
+        if (lines.length > 1 && lines[0].trim().length <= 70) {
+          pTitle = lines[0].trim();
+          pBody = lines.slice(1).join('\n').trim();
+        }
+        return { title: pTitle, body: pBody };
+      });
+
+      const bookId = 'book-' + Date.now();
+      cat.books.push({ id: bookId, title, author, pages });
+      saveData();
+      closeModal('addBookModal');
+      showToast(`Livre « ${title} » ajouté (${pages.length} page${pages.length > 1 ? 's' : ''})`);
+      selectBook(catId, bookId, 0, '');
+    });
+
+    // Form: Add Page
+    document.getElementById('addPageForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const book = getBook(state.activeCategoryId, state.activeBookId);
+      if (!book) return;
+      const title = document.getElementById('pageTitleInput').value.trim() || `Page ${book.pages.length + 1}`;
+      const body = document.getElementById('pageBodyInput').value.trim();
+      if (!body) return;
+      book.pages.push({ title, body });
+      saveData();
+      state.activePageIndex = book.pages.length - 1;
+      closeModal('addPageModal');
+      showToast(`Nouvelle page ajoutée à « ${book.title} »`);
+      renderWorkspace();
+    });
+
+    // Delete Book
+    document.getElementById('deleteBookBtn').addEventListener('click', () => {
+      const book = getBook(state.activeCategoryId, state.activeBookId);
+      if (!book) return;
+      state.pendingDeleteBookId = book.id;
+      document.getElementById('confirmDeleteText').textContent =
+        `Le livre « ${book.title} » et ses ${book.pages.length} page(s) seront retirés de cette bibliothèque.`;
+      openModal('confirmDeleteModal');
+    });
+
+    document.getElementById('confirmDeleteBtn').addEventListener('click', () => {
+      const cat = getCategory(state.activeCategoryId);
+      if (!cat || !state.pendingDeleteBookId) return;
+      cat.books = cat.books.filter(b => b.id !== state.pendingDeleteBookId);
+      state.pendingDeleteBookId = null;
+      state.activeBookId = cat.books.length > 0 ? cat.books[0].id : null;
+      state.activePageIndex = 0;
+      saveData();
+      closeModal('confirmDeleteModal');
+      showToast('Livre supprimé');
+      render();
+    });
+
+    // Keyboard shortcuts (Escape closes modals)
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        ['addCategoryModal', 'addBookModal', 'addPageModal', 'confirmDeleteModal'].forEach(closeModal);
+        closeMobileMenu();
+      }
+    });
+
+    // Initial render
+    render();
+  </script>
+</body>
+</html>
+```
